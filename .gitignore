@@ -5,5 +5,5 @@ dev-server.log
 .DS_Store
 .env
 .env.local
-
+prompt.md
 dev-dist/
