@@ -23,6 +23,7 @@ export const SettingsScreen = () => {
     const data = {
       meals: await db.meals.toArray(),
       exercises: await db.exercises.toArray(),
+      workoutSessions: await db.workoutSessions.toArray(),
       dailyGoals: await db.dailyGoals.toArray(),
       waterLogs: await db.waterLogs.toArray(),
       streaks: await db.streaks.toArray(),
@@ -40,10 +41,19 @@ export const SettingsScreen = () => {
     if (!file) return;
     const text = await file.text();
     const data = JSON.parse(text);
-    await db.transaction('rw', [db.meals, db.exercises, db.dailyGoals, db.waterLogs, db.streaks, db.mealTemplates], async () => {
-      await Promise.all([db.meals.clear(), db.exercises.clear(), db.dailyGoals.clear(), db.waterLogs.clear(), db.streaks.clear(), db.mealTemplates.clear()]);
+    await db.transaction('rw', [db.meals, db.exercises, db.workoutSessions, db.dailyGoals, db.waterLogs, db.streaks, db.mealTemplates], async () => {
+      await Promise.all([
+        db.meals.clear(),
+        db.exercises.clear(),
+        db.workoutSessions.clear(),
+        db.dailyGoals.clear(),
+        db.waterLogs.clear(),
+        db.streaks.clear(),
+        db.mealTemplates.clear()
+      ]);
       await db.meals.bulkAdd(data.meals ?? []);
       await db.exercises.bulkAdd(data.exercises ?? []);
+      await db.workoutSessions.bulkAdd(data.workoutSessions ?? []);
       await db.dailyGoals.bulkAdd(data.dailyGoals ?? []);
       await db.waterLogs.bulkAdd(data.waterLogs ?? []);
       await db.streaks.bulkAdd(data.streaks ?? []);

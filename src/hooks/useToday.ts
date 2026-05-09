@@ -14,6 +14,7 @@ export const useToday = () => {
     []
   );
   const exercises = useLiveQuery(() => db.exercises.where('scheduledFor').equals(dateKey).toArray(), [dateKey], []);
+  const workoutSessions = useLiveQuery(() => db.workoutSessions.where('date').equals(dateKey).toArray(), [dateKey], []);
   const waterLogs = useLiveQuery(() => db.waterLogs.where('date').equals(dateKey).toArray(), [dateKey], []);
   const goal = useLiveQuery(() => db.dailyGoals.orderBy('updatedAt').last(), [], defaultGoal);
   const streaks = useLiveQuery(() => db.streaks.toArray(), [], []);
@@ -24,11 +25,12 @@ export const useToday = () => {
       ...emptySummary(),
       ...totals,
       waterMl: (waterLogs ?? []).reduce((total, log) => total + log.amountMl, 0),
-      completedWorkouts: (exercises ?? []).filter((exercise) => exercise.completedAt).length,
+      completedWorkouts: (workoutSessions ?? []).filter((session) => session.completedAt).length,
       meals: meals ?? [],
-      exercises: exercises ?? []
+      exercises: exercises ?? [],
+      workoutSessions: workoutSessions ?? []
     };
-  }, [exercises, meals, waterLogs]);
+  }, [exercises, meals, waterLogs, workoutSessions]);
 
   return { dateKey, goal: goal ?? defaultGoal, streaks: streaks ?? [], summary };
 };

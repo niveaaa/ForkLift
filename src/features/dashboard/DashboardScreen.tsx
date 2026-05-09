@@ -1,10 +1,10 @@
-import { Plus, Droplets, Dumbbell } from 'lucide-react';
+import { Droplets, Dumbbell, Plus } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { MetricCard } from '../../components/MetricCard';
-import { formatMealTime } from '../../lib/date';
-import { progress } from '../../lib/nutrition';
 import { db } from '../../db/schema';
 import { useToday } from '../../hooks/useToday';
+import { formatMealTime } from '../../lib/date';
+import { progress } from '../../lib/nutrition';
 import type { Screen } from '../../app/navigation';
 
 interface DashboardScreenProps {
@@ -28,8 +28,8 @@ export const DashboardScreen = ({ onNavigate }: DashboardScreenProps) => {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-slate-400">Today</p>
-            <h2 className="mt-1 text-3xl font-semibold text-slate-50">{summary.calories} kcal</h2>
-            <p className="mt-2 text-sm text-slate-400">{goal.calories - summary.calories} kcal remaining</p>
+            <h2 className="mt-1 text-3xl font-semibold text-slate-50">{summary.calories} cal</h2>
+            <p className="mt-2 text-sm text-slate-400">{goal.calories - summary.calories} cal remaining</p>
           </div>
           <Button icon={<Plus size={18} />} onClick={() => onNavigate('meals')}>
             Meal
@@ -49,7 +49,7 @@ export const DashboardScreen = ({ onNavigate }: DashboardScreenProps) => {
           tone="accent"
         />
         <MetricCard label="Water" value={`${summary.waterMl}ml`} helper={`${goal.waterMl}ml goal`} progress={progress(summary.waterMl, goal.waterMl)} />
-        <MetricCard label="Workout" value={summary.completedWorkouts ? 'Done' : 'Open'} helper={`${summary.exercises.length} planned`} />
+        <MetricCard label="Workouts" value={`${summary.completedWorkouts}`} helper={`${summary.exercises.length} exercises today`} />
         <MetricCard label="Streak" value={`${loggingStreak} days`} helper="Daily logging" tone="accent" />
       </div>
 
@@ -76,10 +76,10 @@ export const DashboardScreen = ({ onNavigate }: DashboardScreenProps) => {
               <div className="min-w-0">
                 <h3 className="truncate font-semibold text-slate-100">{meal.name}</h3>
                 <p className="text-sm text-slate-500">
-                  {formatMealTime(meal.eatenAt)} · {meal.protein}g protein
+                  {formatMealTime(meal.eatenAt)} | {meal.protein}g protein
                 </p>
               </div>
-              <p className="shrink-0 text-sm font-semibold text-slate-200">{meal.calories} kcal</p>
+              <p className="shrink-0 text-sm font-semibold text-slate-200">{meal.calories} cal</p>
             </article>
           ))}
         </div>

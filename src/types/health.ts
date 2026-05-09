@@ -1,4 +1,4 @@
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealType = 'meal';
 
 export interface Meal {
   id?: number;
@@ -8,7 +8,6 @@ export interface Meal {
   calories: number;
   protein: number;
   carbs: number;
-  fats: number;
   notes?: string;
   isFavorite?: boolean;
   createdAt: string;
@@ -17,14 +16,23 @@ export interface Meal {
 
 export interface Exercise {
   id?: number;
+  sessionId: number;
   name: string;
-  target: string;
-  sets?: number;
-  reps?: number;
-  durationMinutes?: number;
+  sets: number;
+  reps: number;
+  durationMinutes: number;
   completedAt?: string;
   scheduledFor: string;
   notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkoutSession {
+  id?: number;
+  date: string;
+  startedAt: string;
+  completedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -52,7 +60,6 @@ export interface MealTemplate {
   calories: number;
   protein: number;
   carbs: number;
-  fats: number;
   notes?: string;
   useCount: number;
   createdAt: string;
@@ -71,9 +78,9 @@ export interface DaySummary {
   calories: number;
   protein: number;
   carbs: number;
-  fats: number;
   waterMl: number;
   completedWorkouts: number;
   meals: Meal[];
   exercises: Exercise[];
+  workoutSessions: WorkoutSession[];
 }

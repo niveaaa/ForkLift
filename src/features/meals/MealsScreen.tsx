@@ -2,30 +2,24 @@ import { useState } from 'react';
 import { CopyPlus, Plus, Star, Trash2 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Button } from '../../components/Button';
-import { SegmentedControl } from '../../components/SegmentedControl';
+import { Stepper } from '../../components/Stepper';
 import { TextField } from '../../components/TextField';
 import { db } from '../../db/schema';
 import { endOfDay, formatMealTime, startOfDay, toDateKey } from '../../lib/date';
-import type { Meal, MealType } from '../../types/health';
+import type { Meal } from '../../types/health';
 
-const mealTypes: Array<{ label: string; value: MealType }> = [
-  { label: 'Breakfast', value: 'breakfast' },
-  { label: 'Lunch', value: 'lunch' },
-  { label: 'Dinner', value: 'dinner' },
-  { label: 'Snack', value: 'snack' }
-];
+const calorieAndCarbSteps = [-50, -10, 10, 50];
+const proteinSteps = [-5, 5];
 
 const emptyMeal = () => ({
   name: '',
   calories: 0,
   protein: 0,
   carbs: 0,
-  fats: 0,
   notes: ''
 });
 
 export const MealsScreen = () => {
-  const [type, setType] = useState<MealType>('breakfast');
   const [form, setForm] = useState(emptyMeal);
   const dateKey = toDateKey();
   const meals = useLiveQuery(
@@ -40,7 +34,7 @@ export const MealsScreen = () => {
     const now = new Date().toISOString();
     const meal: Meal = {
       ...form,
-      type,
+      type: 'meal',
       name: form.name.trim(),
       eatenAt: now,
       createdAt: now,
@@ -65,11 +59,10 @@ export const MealsScreen = () => {
     if (!meal.isFavorite) {
       await db.mealTemplates.add({
         name: meal.name,
-        type: meal.type,
+        type: 'meal',
         calories: meal.calories,
         protein: meal.protein,
         carbs: meal.carbs,
-        fats: meal.fats,
         notes: meal.notes,
         useCount: 0,
         createdAt: now,
@@ -81,13 +74,11 @@ export const MealsScreen = () => {
   return (
     <div className="space-y-5">
       <section className="rounded-lg border border-white/8 bg-ink-850 p-4 shadow-soft">
-        <SegmentedControl value={type} options={mealTypes} onChange={setType} />
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <TextField label="Meal" placeholder="Greek yogurt bowl" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
-          <TextField label="Calories" type="number" inputMode="numeric" value={form.calories || ''} onChange={(event) => setForm({ ...form, calories: Number(event.target.value) })} />
-          <TextField label="Protein" type="number" inputMode="numeric" value={form.protein || ''} onChange={(event) => setForm({ ...form, protein: Number(event.target.value) })} />
-          <TextField label="Carbs" type="number" inputMode="numeric" value={form.carbs || ''} onChange={(event) => setForm({ ...form, carbs: Number(event.target.value) })} />
-          <TextField label="Fats" type="number" inputMode="numeric" value={form.fats || ''} onChange={(event) => setForm({ ...form, fats: Number(event.target.value) })} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <TextField label="Meal name" placeholder="Greek yogurt bowl" required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
+          <Stepper label="Calories" value={form.calories} unit="cal" steps={calorieAndCarbSteps} onChange={(calories) => setForm({ ...form, calories })} />
+          <Stepper label="Protein" value={form.protein} unit="g" steps={proteinSteps} onChange={(protein) => setForm({ ...form, protein })} />
+          <Stepper label="Carbs" value={form.carbs} unit="g" steps={calorieAndCarbSteps} onChange={(carbs) => setForm({ ...form, carbs })} />
           <TextField label="Notes" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} />
         </div>
         <Button className="mt-4 w-full" icon={<Plus size={18} />} onClick={saveMeal}>
@@ -100,10 +91,20 @@ export const MealsScreen = () => {
           <h2 className="mb-3 text-lg font-semibold text-slate-50">Quick reuse</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {templates.map((template) => (
-              <button key={template.id} className="flex items-center justify-between rounded-lg bg-ink-850 p-3 text-left" type="button" onClick={() => reuseTemplate(template.id!)}>
-                <span className="min-w-0 truncate text-sm font-semibold text-slate-200">{template.name}</span>
-                <CopyPlus size={18} className="text-lift-500" />
-              </button>
+              <article key={template.id} className="flex items-center gap-2 rounded-lg bg-ink-850 p-3">
+                <button className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left" type="button" onClick={() => reuseTemplate(template.id!)}>
+                  <span className="min-w-0 truncate text-sm font-semibold text-slate-200">{template.name}</span>
+                  <CopyPlus size={18} className="shrink-0 text-lift-500" />
+                </button>
+                <button
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-red-500/10 hover:text-red-300"
+                  title="Remove quick reuse"
+                  type="button"
+                  onClick={() => template.id && db.mealTemplates.delete(template.id)}
+                >
+                  <Trash2 size={18} />
+                </button>
+              </article>
             ))}
           </div>
         </section>
@@ -117,7 +118,7 @@ export const MealsScreen = () => {
               <div className="min-w-0 flex-1">
                 <h3 className="truncate font-semibold text-slate-100">{meal.name}</h3>
                 <p className="text-sm text-slate-500">
-                  {formatMealTime(meal.eatenAt)} · {meal.calories} kcal · {meal.protein}g protein
+                  {formatMealTime(meal.eatenAt)} | {meal.calories} cal | {meal.protein}g protein
                 </p>
               </div>
               <button className={meal.isFavorite ? 'text-lift-500' : 'text-slate-500'} title="Favorite" type="button" onClick={() => toggleFavorite(meal)}>

@@ -10,6 +10,15 @@ export const formatMealTime = (iso: string) =>
 export const weekdayLabel = (dateKey: string) =>
   new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(new Date(`${dateKey}T12:00:00`));
 
+export const readableDate = (dateKey: string) =>
+  new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${dateKey}T12:00:00`));
+
+export const shiftDateKey = (dateKey: string, days: number) => {
+  const date = new Date(`${dateKey}T12:00:00`);
+  date.setDate(date.getDate() + days);
+  return toDateKey(date);
+};
+
 export const recentDateKeys = (count: number) => {
   const keys: string[] = [];
   const date = new Date();

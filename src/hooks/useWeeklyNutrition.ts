@@ -10,11 +10,11 @@ export const useWeeklyNutrition = () => {
       Promise.all(
         keys.map(async (dateKey) => {
           const meals = await db.meals.where('eatenAt').between(startOfDay(dateKey), endOfDay(dateKey), true, true).toArray();
-          const exercises = await db.exercises.where('scheduledFor').equals(dateKey).toArray();
+          const sessions = await db.workoutSessions.where('date').equals(dateKey).toArray();
           return {
             dateKey,
             ...sumMeals(meals),
-            workouts: exercises.filter((exercise) => exercise.completedAt).length
+            workouts: sessions.filter((session) => session.completedAt).length
           };
         })
       ),

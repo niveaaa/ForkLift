@@ -12,11 +12,11 @@ export const emptySummary = (): DaySummary => ({
   calories: 0,
   protein: 0,
   carbs: 0,
-  fats: 0,
   waterMl: 0,
   completedWorkouts: 0,
   meals: [],
-  exercises: []
+  exercises: [],
+  workoutSessions: []
 });
 
 export const sumMeals = (meals: Meal[]) =>
@@ -24,10 +24,9 @@ export const sumMeals = (meals: Meal[]) =>
     (totals, meal) => ({
       calories: totals.calories + meal.calories,
       protein: totals.protein + meal.protein,
-      carbs: totals.carbs + meal.carbs,
-      fats: totals.fats + meal.fats
+      carbs: totals.carbs + meal.carbs
     }),
-    { calories: 0, protein: 0, carbs: 0, fats: 0 }
+    { calories: 0, protein: 0, carbs: 0 }
   );
 
 export const progress = (value: number, goal: number) => {
